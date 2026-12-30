@@ -1,16 +1,26 @@
-import { PizzaList } from "@/components/home/pizza-list";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { PizzaList, type Pizza } from "@/components/home/pizza-list";
 import { Header } from "@/components/layout/header";
 import { api } from "@/lib/axios";
 
-export default async function Page() {
-  const pizzaReq = await api.get('/pizzas');
-  const pizzas = pizzaReq.data.pizzas ?? [];
+async function Pizzas() {
+  // Só busca quando há uma requisição (no build o servidor da API não está no ar)
+  await connection();
 
+  const { data: pizzas } = await api.get<Pizza[]>("/pizzas");
+
+  return <PizzaList pizzas={pizzas} />;
+}
+
+export default function Page() {
   return (
     <div>
       <Header />
       <main className="container mx-auto mb-10">
-        <PizzaList pizzas={pizzas} />
+        <Suspense fallback={<p>Carregando pizzas...</p>}>
+          <Pizzas />
+        </Suspense>
       </main>
     </div>
   );
