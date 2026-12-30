@@ -7,7 +7,7 @@ export async function GET() {
   const response = pizzas.map((pizza) => ({
     ...pizza,
     image: pizza.imageUrl
-      ? `${process.env.NEXT_PUBLIC_BASE_URL ?? ""}/pizzas/${pizza.imageUrl}`
+      ? `/pizzas/${pizza.imageUrl}`
       : null,
   }));
 
